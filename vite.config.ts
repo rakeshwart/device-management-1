@@ -3,6 +3,6 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  base: process.env.GITHUB_PAGES === 'true' ? '/device-management-pages/' : '/',
+  base: process.env.GITHUB_PAGES_BASE || '/',
   plugins: [react(), tailwindcss()],
 });

@@ -1,4 +1,4 @@
-# Builds the prototype and publishes dist/ to the public device-management-pages repo.
+# Publishes two builds. Each GitHub Pages site needs its own base path.
 
 name: Deploy to GitHub Pages
 
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  deploy-ux-prototype:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          GITHUB_PAGES: "true"
+          GITHUB_PAGES_BASE: /ux-prototype/
       - name: SPA fallback
         run: cp dist/index.html dist/404.html
       - name: Publish built site
@@ -43,7 +43,7 @@ jobs:
           chmod 600 ~/.ssh/pages_deploy
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/pages_deploy -o IdentitiesOnly=yes"
-          git clone --depth 1 git@github.com:VasundharaSridharan07/device-management-pages.git /tmp/pages-site
+          git clone --depth 1 git@github.com:VasundharaSridharan07/ux-prototype.git /tmp/pages-site
           find /tmp/pages-site -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp -a dist/. /tmp/pages-site/
           git -C /tmp/pages-site add -A
@@ -53,3 +53,31 @@ jobs:
           fi
           git -C /tmp/pages-site commit -m "Publish site"
           git -C /tmp/pages-site push origin HEAD:main
+
+  deploy-device-management:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          GITHUB_PAGES_BASE: /device-management/
+      - name: SPA fallback
+        run: cp dist/index.html dist/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
