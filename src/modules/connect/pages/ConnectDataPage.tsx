@@ -1,6 +1,7 @@
 import {
   ModusWcBreadcrumbs,
   ModusWcButton,
+  ModusWcChip,
   ModusWcDropdownMenu,
   ModusWcIcon,
   ModusWcMenuItem,
@@ -22,6 +23,7 @@ import {
   type ConnectObjectType,
 } from '../../../data/connectFiles';
 import { PROJECT_RECORDS } from '../../../data/projects';
+import { useExperiment } from '../../../experiments/ExperimentContext';
 import { ConnectFilePanel } from '../components/ConnectFilePanel';
 import { connectDataPath, connectFolderPath } from '../nav';
 
@@ -30,6 +32,11 @@ const OBJECT_ICONS: Record<ConnectObjectType, string> = {
 };
 
 type ExplorerView = 'folders' | 'designs';
+
+const EXPLORER_VIEWS: readonly { id: ExplorerView; label: string }[] = [
+  { id: 'folders', label: 'Folders' },
+  { id: 'designs', label: 'All designs' },
+];
 
 type LocationLink = {
   label: string;
@@ -253,6 +260,8 @@ function explorerRow(
 
 export function ConnectDataPage() {
   const { projectId = '', folderId = '' } = useParams();
+  const { config } = useExperiment();
+  const showObjectFilter = config.products.connect.explorerObjects === 'filter';
   const navigate = useNavigate();
   const folder = folderId ? connectFolder(folderId) : undefined;
   const files = folder ? (folder.children ?? EMPTY_FILES) : CONNECT_SAMPLE_FILES;
@@ -390,38 +399,48 @@ export function ConnectDataPage() {
           </ModusWcTypography>
         )}
         <div className="connect-explorer-actions">
-          <ModusWcDropdownMenu
-            buttonAriaLabel={viewLabel}
-            buttonColor="tertiary"
-            buttonSize="sm"
-            buttonVariant="outlined"
-            menuPlacement="bottom-end"
-            menuSize="sm"
-            menuStrategy="fixed"
-            menuVisible={menuOpen}
-            onMenuVisibilityChange={(event) => setMenuOpen(event.detail.isVisible)}
-          >
-            <div className="connect-explorer-view" slot="button">
-              <span>{viewLabel}</span>
-              <ModusWcIcon decorative name="expand_more" size="xs" />
+          {showObjectFilter ? (
+            <div className="connect-explorer-filters" role="group" aria-label="Objects in explorer">
+              {EXPLORER_VIEWS.map((view) => (
+                <ModusWcChip
+                  key={view.id}
+                  active={explorerView === view.id}
+                  label={view.label}
+                  size="sm"
+                  onChipClick={() => chooseView(view.id)}
+                />
+              ))}
             </div>
-            <div slot="menu">
-              <ModusWcMenuItem
-                label="Folders"
-                selected={!showingDesigns}
-                size="sm"
-                value="folders"
-                onItemSelect={() => chooseView('folders')}
-              />
-              <ModusWcMenuItem
-                label="All designs"
-                selected={showingDesigns}
-                size="sm"
-                value="designs"
-                onItemSelect={() => chooseView('designs')}
-              />
-            </div>
-          </ModusWcDropdownMenu>
+          ) : (
+            <ModusWcDropdownMenu
+              buttonAriaLabel={viewLabel}
+              buttonColor="tertiary"
+              buttonSize="sm"
+              buttonVariant="outlined"
+              menuPlacement="bottom-end"
+              menuSize="sm"
+              menuStrategy="fixed"
+              menuVisible={menuOpen}
+              onMenuVisibilityChange={(event) => setMenuOpen(event.detail.isVisible)}
+            >
+              <div className="connect-explorer-view" slot="button">
+                <span>{viewLabel}</span>
+                <ModusWcIcon decorative name="expand_more" size="xs" />
+              </div>
+              <div slot="menu">
+                {EXPLORER_VIEWS.map((view) => (
+                  <ModusWcMenuItem
+                    key={view.id}
+                    label={view.label}
+                    selected={explorerView === view.id}
+                    size="sm"
+                    value={view.id}
+                    onItemSelect={() => chooseView(view.id)}
+                  />
+                ))}
+              </div>
+            </ModusWcDropdownMenu>
+          )}
           <ModusWcButton
             aria-label="Grid"
             aria-pressed="false"

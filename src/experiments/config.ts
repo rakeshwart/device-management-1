@@ -57,6 +57,8 @@ export type ProjectDevicesViewId = 'device' | 'asset';
 
 export type ProjectDeviceIconId = 'asset' | 'device';
 
+export type ExplorerObjectsId = 'filter' | 'dropdown';
+
 export type ConnectEdition = {
   id: ConnectEditionId;
   label: string;
@@ -68,6 +70,7 @@ export type ConnectPrototype = {
   edition: ConnectEditionId;
   projectDevices: ProjectDevicesViewId;
   projectDeviceIcon: ProjectDeviceIconId;
+  explorerObjects: ExplorerObjectsId;
   sideNav: ConnectSideNav;
 };
 
@@ -163,6 +166,23 @@ export const PROJECT_DEVICES_VIEWS: readonly {
   },
 ];
 
+export const EXPLORER_OBJECTS: readonly {
+  id: ExplorerObjectsId;
+  label: string;
+  description: string;
+}[] = [
+  {
+    id: 'filter',
+    label: 'Filter',
+    description: 'Filter the list by type.',
+  },
+  {
+    id: 'dropdown',
+    label: 'Dropdown',
+    description: 'Choose a type from a menu.',
+  },
+];
+
 export const PROJECT_DEVICE_ICONS: readonly {
   id: ProjectDeviceIconId;
   label: string;
@@ -252,6 +272,7 @@ export function createDefaultExperimentConfig(): ExperimentConfig {
         edition: 'connect',
         projectDevices: 'device',
         projectDeviceIcon: 'asset',
+        explorerObjects: 'dropdown',
         sideNav: connectSideNavRecord(),
       },
       'admin-portal': { sideNav: catalogSideNav('admin-portal') },
@@ -302,6 +323,14 @@ function isProjectDevicesViewId(value: unknown): value is ProjectDevicesViewId {
 
 function isProjectDeviceIconId(value: unknown): value is ProjectDeviceIconId {
   return PROJECT_DEVICE_ICONS.some((icon) => icon.id === value);
+}
+
+function isExplorerObjectsId(value: unknown): value is ExplorerObjectsId {
+  return EXPLORER_OBJECTS.some((option) => option.id === value);
+}
+
+function explorerObjectsFrom(value: unknown): ExplorerObjectsId {
+  return isExplorerObjectsId(value) ? value : 'dropdown';
 }
 
 function projectDeviceIconFrom(value: unknown): ProjectDeviceIconId {
@@ -389,6 +418,7 @@ function connectFrom(source: Record<string, unknown> | undefined): ConnectProtot
       edition,
       projectDevices: isProjectDevicesViewId(source?.projectDevices) ? source.projectDevices : 'device',
       projectDeviceIcon: projectDeviceIconFrom(source?.projectDeviceIcon),
+      explorerObjects: explorerObjectsFrom(source?.explorerObjects),
       sideNav: {
         connect: connectSideNavFrom(stored.connect, 'connect'),
         'site-management': connectSideNavFrom(stored['site-management'], 'site-management'),
@@ -400,6 +430,7 @@ function connectFrom(source: Record<string, unknown> | undefined): ConnectProtot
     edition,
     projectDevices: isProjectDevicesViewId(source?.projectDevices) ? source.projectDevices : 'device',
     projectDeviceIcon: projectDeviceIconFrom(source?.projectDeviceIcon),
+    explorerObjects: explorerObjectsFrom(source?.explorerObjects),
     sideNav: {
       connect: connectSideNavFrom(stored, 'connect'),
       'site-management': connectDefaultSideNav('site-management'),

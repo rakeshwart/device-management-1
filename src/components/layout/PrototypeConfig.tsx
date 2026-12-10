@@ -18,11 +18,13 @@ import {
   CONNECT_EDITIONS,
   INVENTORY_VIEWS,
   MANAGE_PROJECTS_VARIANTS,
+  EXPLORER_OBJECTS,
   PERSONAS,
   PROJECT_DEVICE_ICONS,
   PROJECT_DEVICES_VIEWS,
   activeProductSideNav,
   type ConnectEditionId,
+  type ExplorerObjectsId,
   type InventoryViewId,
   type ManageProjectsVariantId,
   type PersonaId,
@@ -167,8 +169,16 @@ function ConnectEditionToggle({
 }
 
 function ProductSettingsPanel({ productId }: { productId: ProductId }) {
-  const { config, setManageProjects, setInventoryView, setConnectEdition, setProjectDevices, setProjectDeviceIcon, setSideNav } =
-    useExperiment();
+  const {
+    config,
+    setManageProjects,
+    setInventoryView,
+    setConnectEdition,
+    setProjectDevices,
+    setProjectDeviceIcon,
+    setExplorerObjects,
+    setSideNav,
+  } = useExperiment();
   const isDeviceManagement = productId === 'device-management';
   const sideNav = activeProductSideNav(config, productId);
   const navItems = checklistItems(productId);
@@ -197,6 +207,13 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
     (icon: ProjectDeviceIconId) => (event: CustomEvent<InputEvent>) => {
       if (readChecked(event)) {
         setProjectDeviceIcon(icon);
+      }
+    };
+
+  const selectExplorerObjects =
+    (explorerObjects: ExplorerObjectsId) => (event: CustomEvent<InputEvent>) => {
+      if (readChecked(event)) {
+        setExplorerObjects(explorerObjects);
       }
     };
 
@@ -336,6 +353,36 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
                     ))}
                   </div>
                 ) : null}
+              </div>
+            ))}
+            <ModusWcTypography
+              customClass="app-muted"
+              hierarchy="p"
+              label="Objects in explorer"
+              size="sm"
+              weight="semibold"
+            >
+              Objects in explorer
+            </ModusWcTypography>
+            {EXPLORER_OBJECTS.map((option) => (
+              <div key={option.id} className="prototype-config-choice">
+                <ModusWcRadio
+                  aria-label={option.label}
+                  inputId={`prototype-explorer-objects-${option.id}`}
+                  label={option.label}
+                  name="prototype-explorer-objects"
+                  size="sm"
+                  value={config.products.connect.explorerObjects === option.id}
+                  onInputChange={selectExplorerObjects(option.id)}
+                />
+                <ModusWcTypography
+                  customClass="app-muted prototype-config-hint"
+                  hierarchy="p"
+                  label={option.description}
+                  size="sm"
+                >
+                  <span>{option.description}</span>
+                </ModusWcTypography>
               </div>
             ))}
           </>
