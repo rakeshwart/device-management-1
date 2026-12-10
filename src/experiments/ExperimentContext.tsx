@@ -11,6 +11,8 @@ import {
   type InventoryViewId,
   type ManageProjectsVariantId,
   type PersonaId,
+  type ProjectDeviceIconId,
+  type ProjectDevicesViewId,
 } from './config';
 
 type ExperimentContextValue = {
@@ -19,6 +21,8 @@ type ExperimentContextValue = {
   setManageProjects: (variant: ManageProjectsVariantId) => void;
   setInventoryView: (inventoryView: InventoryViewId) => void;
   setConnectEdition: (edition: ConnectEditionId) => void;
+  setProjectDevices: (view: ProjectDevicesViewId) => void;
+  setProjectDeviceIcon: (icon: ProjectDeviceIconId) => void;
   setSideNav: (productId: ProductId, sideNav: readonly string[]) => void;
   resetExperimentConfig: () => void;
 };
@@ -94,6 +98,40 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setProjectDevices = useCallback((projectDevices: ProjectDevicesViewId) => {
+    setConfig((current) => {
+      const next: ExperimentConfig = {
+        ...current,
+        products: {
+          ...current.products,
+          connect: {
+            ...current.products.connect,
+            projectDevices,
+          },
+        },
+      };
+      saveExperimentConfig(next);
+      return next;
+    });
+  }, []);
+
+  const setProjectDeviceIcon = useCallback((projectDeviceIcon: ProjectDeviceIconId) => {
+    setConfig((current) => {
+      const next: ExperimentConfig = {
+        ...current,
+        products: {
+          ...current.products,
+          connect: {
+            ...current.products.connect,
+            projectDeviceIcon,
+          },
+        },
+      };
+      saveExperimentConfig(next);
+      return next;
+    });
+  }, []);
+
   const setSideNav = useCallback((productId: ProductId, sideNav: readonly string[]) => {
     const ordered = orderedProductSideNav(productId, sideNav);
     setConfig((current) => {
@@ -142,6 +180,8 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
       setManageProjects,
       setInventoryView,
       setConnectEdition,
+      setProjectDevices,
+      setProjectDeviceIcon,
       setSideNav,
       resetExperimentConfig,
     }),
@@ -152,6 +192,8 @@ export function ExperimentProvider({ children }: { children: ReactNode }) {
       setInventoryView,
       setManageProjects,
       setPersona,
+      setProjectDeviceIcon,
+      setProjectDevices,
       setSideNav,
     ],
   );

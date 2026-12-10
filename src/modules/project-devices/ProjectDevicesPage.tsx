@@ -7,58 +7,46 @@ import {
   ModusWcTextInput,
   ModusWcTypography,
 } from '@trimble-oss/moduswebcomponents-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import baseStationIcon from '../../assets/custom-icons/basestation-blue.svg';
-import drillingIcon from '../../assets/custom-icons/drilling_blue.svg';
-import earthworksIcon from '../../assets/custom-icons/ec520-blue.svg';
-import excavatorIcon from '../../assets/custom-icons/excavator_blue.svg';
-import graderIcon from '../../assets/custom-icons/grader-blue.svg';
-import roverIcon from '../../assets/custom-icons/rover_blue.svg';
-import tabletIcon from '../../assets/custom-icons/tablet_blue.svg';
-import controllerIcon from '../../assets/custom-icons/tsc3-blue.svg';
+import { assetForDevice, assetsForProject } from '../../data/assets';
 import {
+  DEVICES,
   devicesForProject,
   type DeviceCategory,
   type RemoteAccessStatus,
 } from '../../data/devices';
+import { assetListIcon, deviceListIcon, remoteListIcon } from '../../data/listIcons';
+import { reportedAtLabel } from '../../data/mapEntities';
+import {
+  assetMarkerUrl,
+  combinedReporting,
+  deviceMarkerUrl,
+  deviceReportingState,
+} from '../../data/mapMarkers';
 import { PROJECT_RECORDS } from '../../data/projects';
+import { showsProjectAssets } from '../../experiments/config';
+import { useExperiment } from '../../experiments/ExperimentContext';
 import { usePageTitle } from '../../hooks/usePageTitle';
 import { connectDataPath } from '../connect/nav';
-
-const MODEL_ICONS: Record<string, string> = {
-  Alloy: baseStationIcon,
-  'BX992-X': roverIcon,
-  CB430: graderIcon,
-  CB450: graderIcon,
-  CB460: graderIcon,
-  CD700: graderIcon,
-  EC520: earthworksIcon,
-  'EC520-W': earthworksIcon,
-  EM: tabletIcon,
-  Mobile: tabletIcon,
-  R12i: roverIcon,
-  R750: baseStationIcon,
-  'R750-2': baseStationIcon,
-  R780: roverIcon,
-  'R780-2': roverIcon,
-  R980: roverIcon,
-  Tablet: tabletIcon,
-  TSC3: controllerIcon,
-  TSC7: controllerIcon,
-  VERSO: drillingIcon,
-};
-
-const CATEGORY_ICONS: Record<DeviceCategory, string> = {
-  'Additional GNSS and surveying equipment': roverIcon,
-  'Data collectors': tabletIcon,
-  'GNSS receivers and smart antennas': roverIcon,
-  Groundworks: drillingIcon,
-  'Machine control': excavatorIcon,
-};
+import { ProjectDevicePanel } from './ProjectDevicePanel';
+import { ProjectDevicesMap, type ProjectDeviceMapPin } from './ProjectDevicesMap';
 
 type ProjectProduct = 'connect' | 'worksmanager';
+
+type ProjectAssetRow = {
+  id: string;
+  name: string;
+  description: string;
+  activeDesign: string;
+  lastReported: string;
+  lastReportedAt: number;
+  assetType: string;
+  latitude: number;
+  longitude: number;
+  markerUrl: string;
+};
 
 type ProjectDeviceRow = {
   id: string;
@@ -70,6 +58,10 @@ type ProjectDeviceRow = {
   model: string;
   category: DeviceCategory;
   remoteAccessStatus: RemoteAccessStatus;
+  icon: string;
+  latitude: number;
+  longitude: number;
+  markerUrl: string;
 };
 
 const PRODUCT_LABEL: Record<ProjectProduct, string> = {
@@ -82,13 +74,81 @@ const PROJECTS_PATH: Record<ProjectProduct, string> = {
   worksmanager: '/worksmanager/projects',
 };
 
-function equipmentIcon(model: string, category: DeviceCategory): string {
-  return MODEL_ICONS[model] ?? CATEGORY_ICONS[category];
-}
+const REPORT_REFERENCE = new Date(2026, 11, 9);
 
 function reportedAt(value: string): number {
   const parsed = Date.parse(value);
   return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+/** Age of a device report against 9 Dec 2026. Map and details keep the absolute timestamp. */
+function relativeLastReported(value: string): string {
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
+  }
+
+  const reported = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+  const days = Math.round((REPORT_REFERENCE.getTime() - reported.getTime()) / 86_400_000);
+  if (days === 1) {
+    return 'a day ago';
+  }
+  if (days < 30) {
+    return `${days} days ago`;
+  }
+
+  const months =
+    (REPORT_REFERENCE.getFullYear() - reported.getFullYear()) * 12 +
+    (REPORT_REFERENCE.getMonth() - reported.getMonth());
+  return `${months} months ago`;
+}
+
+function boundaryPositions(geometry: string): [number, number][] {
+  try {
+    const parsed: unknown = JSON.parse(geometry);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed.filter(
+      (point): point is [number, number] =>
+        Array.isArray(point) &&
+        point.length >= 2 &&
+        typeof point[0] === 'number' &&
+        typeof point[1] === 'number',
+    );
+  } catch {
+    return [];
+  }
+}
+
+function assetReporting(deviceIds: string[]) {
+  return combinedReporting(
+    deviceIds.map((deviceId) => {
+      const device = DEVICES.find((item) => item.id === deviceId);
+      return device ? deviceReportingState(device) : 'notreporting';
+    }),
+  );
+}
+
+function mapPins(
+  rows: { id: string; name: string; latitude: number; longitude: number; markerUrl: string }[],
+): ProjectDeviceMapPin[] {
+  return rows.flatMap((row) => {
+    if (!Number.isFinite(row.latitude) || !Number.isFinite(row.longitude)) {
+      return [];
+    }
+
+    return [
+      {
+        id: row.id,
+        name: row.name,
+        latitude: row.latitude,
+        longitude: row.longitude,
+        markerUrl: row.markerUrl,
+      },
+    ];
+  });
 }
 
 function readInputValue(event: CustomEvent<InputEvent>): string {
@@ -113,7 +173,7 @@ function renderDeviceName(_value: unknown, row: unknown): HTMLElement {
 
   const icon = document.createElement('img');
   icon.alt = '';
-  icon.src = equipmentIcon(row.model, row.category);
+  icon.src = row.icon;
   icon.width = 24;
   icon.height = 24;
 
@@ -128,23 +188,81 @@ function renderLastReported(_value: unknown, row: unknown): string {
   return isProjectDeviceRow(row) ? row.lastReported : '';
 }
 
-function renderRemote(_value: unknown, row: unknown): HTMLElement {
-  const available = isProjectDeviceRow(row) && row.remoteAccessStatus === 'available';
-  const wrap = document.createElement('span');
-  wrap.className = available ? 'project-devices-remote-available' : 'project-devices-remote';
-  wrap.setAttribute('role', 'img');
-  wrap.setAttribute(
-    'aria-label',
-    available ? 'Remote access available' : 'Remote access unavailable',
-  );
+function renderRemote(_value: unknown, row: unknown): HTMLElement | string {
+  if (!isProjectDeviceRow(row)) {
+    return '—';
+  }
 
-  const icon = document.createElement('modus-wc-icon');
-  icon.setAttribute('decorative', '');
-  icon.setAttribute('name', 'screen');
-  icon.setAttribute('size', 'sm');
-  wrap.append(icon);
+  const remote = remoteListIcon(row.remoteAccessStatus);
+  if (!remote) {
+    return '—';
+  }
+
+  const icon = document.createElement('img');
+  icon.alt = remote.label;
+  icon.src = remote.src;
+  icon.width = 24;
+  icon.height = 24;
+  return icon;
+}
+
+function isProjectAssetRow(row: unknown): row is ProjectAssetRow {
+  return typeof row === 'object' && row != null && 'assetType' in row;
+}
+
+function renderAssetName(_value: unknown, row: unknown): HTMLElement {
+  const wrap = document.createElement('span');
+  wrap.className = 'project-devices-name';
+  if (!isProjectAssetRow(row)) {
+    return wrap;
+  }
+
+  const icon = document.createElement('img');
+  icon.alt = '';
+  icon.src = assetListIcon(row.assetType);
+  icon.width = 24;
+  icon.height = 24;
+
+  const label = document.createElement('span');
+  label.textContent = row.name;
+  wrap.append(icon, label);
   return wrap;
 }
+
+function renderAssetReported(_value: unknown, row: unknown): string {
+  return isProjectAssetRow(row) ? row.lastReported : '';
+}
+
+function assetDescription(make: string | null, model: string | null, type: string): string {
+  const parts = [make, model].filter((part): part is string => Boolean(part?.trim()));
+  return parts.length > 0 ? parts.join(' ') : type;
+}
+
+const ASSET_COLUMNS: ITableColumn[] = [
+  {
+    id: 'name',
+    accessor: 'name',
+    header: 'Asset name',
+    cellRenderer: renderAssetName,
+  },
+  {
+    id: 'description',
+    accessor: 'description',
+    header: 'Description',
+  },
+  {
+    id: 'activeDesign',
+    accessor: 'activeDesign',
+    header: 'Active design',
+  },
+  {
+    id: 'lastReported',
+    accessor: 'lastReportedAt',
+    header: 'Last reported',
+    sortable: true,
+    cellRenderer: renderAssetReported,
+  },
+];
 
 const COLUMNS: ITableColumn[] = [
   {
@@ -185,11 +303,28 @@ type ProjectDevicesPageProps = {
 
 export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPageProps) {
   const navigate = useNavigate();
+  const { config } = useExperiment();
   const project = PROJECT_RECORDS.find((record) => record.id === projectId) ?? null;
   const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [view, setView] = useState<'list' | 'map'>('list');
   const appName = PRODUCT_LABEL[product];
+  const assetView =
+    product === 'connect' && showsProjectAssets(config.products.connect.projectDevices);
+  const assetIcons =
+    product === 'connect' &&
+    !assetView &&
+    config.products.connect.projectDeviceIcon === 'asset';
+  const pageLabel = assetView ? 'Assets' : 'Devices';
+  const searchLabel = assetView ? 'Search for an asset' : 'Search for a device';
 
-  usePageTitle(project ? 'Devices' : 'Project not found', appName);
+  useEffect(() => {
+    if (assetView) {
+      setSelectedId(null);
+    }
+  }, [assetView]);
+
+  usePageTitle(project ? pageLabel : 'Project not found', appName);
 
   const crumbs = useMemo<IBreadcrumb[]>(() => {
     const items: IBreadcrumb[] = [{ label: 'Projects', url: PROJECTS_PATH[product] }];
@@ -202,9 +337,9 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
         ? { label: project.name, url: connectDataPath(project.id) }
         : { label: project.name },
     );
-    items.push({ label: 'Devices' });
+    items.push({ label: pageLabel });
     return items;
-  }, [product, project]);
+  }, [pageLabel, product, project]);
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -219,19 +354,78 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
           device.description.toLowerCase().includes(needle)
         );
       })
-      .map((device) => ({
-        id: device.id,
-        name: device.name,
-        description: device.description,
+      .map((device) => {
+        const asset = assetForDevice(device.id);
+        const reporting = deviceReportingState(device);
+        return {
+          id: device.id,
+          name: device.name,
+          description: device.description,
+          activeDesign: device.activeDesign,
+          lastReported: relativeLastReported(device.lastReported),
+          lastReportedAt: reportedAt(device.lastReported),
+          model: device.model,
+          category: device.category,
+          remoteAccessStatus: device.remoteAccessStatus,
+          icon: assetIcons && asset ? assetListIcon(asset.type) : deviceListIcon(device.model),
+          latitude: Number(device.latitude),
+          longitude: Number(device.longitude),
+          markerUrl:
+            assetIcons && asset
+              ? assetMarkerUrl(asset.type, reporting)
+              : deviceMarkerUrl(device.model, reporting),
+        };
+      })
+      .sort((left, right) => right.lastReportedAt - left.lastReportedAt);
+  }, [assetIcons, projectId, query]);
+
+  const assetRows = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return assetsForProject(projectId)
+      .filter((asset) => {
+        if (!needle) {
+          return true;
+        }
+
+        return (
+          asset.name.toLowerCase().includes(needle) ||
+          assetDescription(asset.make, asset.model, asset.type).toLowerCase().includes(needle)
+        );
+      })
+      .map((asset) => ({
+        id: asset.id,
+        name: asset.name,
+        description: assetDescription(asset.make, asset.model, asset.type),
         activeDesign: '—',
-        lastReported: device.lastReported,
-        lastReportedAt: reportedAt(device.lastReported),
-        model: device.model,
-        category: device.category,
-        remoteAccessStatus: device.remoteAccessStatus,
+        lastReported: reportedAtLabel(asset.lastReported),
+        lastReportedAt: reportedAt(asset.lastReported ?? ''),
+        assetType: asset.type,
+        latitude: asset.latitude,
+        longitude: asset.longitude,
+        markerUrl: assetMarkerUrl(asset.type, assetReporting(asset.deviceIds)),
       }))
       .sort((left, right) => right.lastReportedAt - left.lastReportedAt);
   }, [projectId, query]);
+
+  const boundary = useMemo(
+    () => (project ? boundaryPositions(project.address.geometry) : []),
+    [project],
+  );
+  const pins = useMemo(
+    () => mapPins(assetView ? assetRows : rows),
+    [assetRows, assetView, rows],
+  );
+
+  const selectedDevice =
+    selectedId == null
+      ? null
+      : (devicesForProject(projectId).find((device) => device.id === selectedId) ?? null);
+  const selectedAsset = selectedDevice ? assetForDevice(selectedDevice.id) : undefined;
+  const selectedIcon = selectedDevice
+    ? assetIcons && selectedAsset
+      ? assetListIcon(selectedAsset.type)
+      : deviceListIcon(selectedDevice.model)
+    : '';
 
   if (!project) {
     return (
@@ -251,7 +445,8 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
   }
 
   return (
-    <div className="project-devices">
+    <div className={selectedDevice ? 'project-devices project-devices-open' : 'project-devices'}>
+      <div className="project-devices-main">
       <div
         className="contents"
         onClickCapture={(event) => {
@@ -278,14 +473,14 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
       </div>
       <div className="project-devices-header">
         <div className="project-devices-title">
-          <ModusWcTypography hierarchy="h1" label="Devices" size="lg" weight="semibold">
-            <span>Devices</span>
+          <ModusWcTypography hierarchy="h1" label={pageLabel} size="lg" weight="semibold">
+            <span>{pageLabel}</span>
           </ModusWcTypography>
           <div className="project-devices-search">
             <ModusWcTextInput
-              aria-label="Search for a device"
+              aria-label={searchLabel}
               includeClear
-              placeholder="Search for a device"
+              placeholder={searchLabel}
               size="sm"
               type="search"
               value={query}
@@ -295,6 +490,30 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
           </div>
         </div>
         <div className="project-devices-toolbar">
+          <ModusWcButton
+            aria-label="List view"
+            aria-pressed={view === 'list' ? 'true' : 'false'}
+            color="tertiary"
+            customClass="project-devices-view"
+            shape="square"
+            size="sm"
+            variant="borderless"
+            onButtonClick={() => setView('list')}
+          >
+            <ModusWcIcon decorative name="view_list" size="xs" />
+          </ModusWcButton>
+          <ModusWcButton
+            aria-label="Map view"
+            aria-pressed={view === 'map' ? 'true' : 'false'}
+            color="tertiary"
+            customClass="project-devices-view"
+            shape="square"
+            size="sm"
+            variant="borderless"
+            onButtonClick={() => setView('map')}
+          >
+            <ModusWcIcon decorative name="map" size="xs" />
+          </ModusWcButton>
           <ModusWcButton
             aria-label="Filter"
             color="tertiary"
@@ -328,9 +547,47 @@ export function ProjectDevicesPage({ product, projectId }: ProjectDevicesPagePro
           </ModusWcButton>
         </div>
       </div>
-      <div className="project-devices-list">
-        <ModusWcTable caption="Devices" columns={COLUMNS} data={rows} hover />
+      {view === 'map' ? (
+        <ProjectDevicesMap
+          pins={pins}
+          positions={boundary}
+          selectedId={assetView ? null : selectedId}
+          onSelect={assetView ? undefined : setSelectedId}
+        />
+      ) : (
+        <div className="project-devices-list">
+          <ModusWcTable
+            key={
+              assetView
+                ? 'assets'
+                : `devices-${product === 'connect' ? config.products.connect.projectDeviceIcon : 'device'}`
+            }
+            caption={pageLabel}
+            columns={assetView ? ASSET_COLUMNS : COLUMNS}
+            data={assetView ? assetRows : rows}
+            hover
+            selectedRowIds={selectedId ? [selectedId] : []}
+            onRowClick={(event) => {
+              if (assetView) {
+                return;
+              }
+
+              const id = event.detail?.row?.id;
+              if (typeof id === 'string') {
+                setSelectedId(id);
+              }
+            }}
+          />
+        </div>
+      )}
       </div>
+      <ProjectDevicePanel
+        device={selectedDevice}
+        iconSrc={selectedIcon}
+        product={product}
+        projectId={projectId}
+        onClose={() => setSelectedId(null)}
+      />
     </div>
   );
 }

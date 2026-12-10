@@ -15,7 +15,7 @@ import { Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { NavIcon } from '../../../components/NavIcon';
 import { PrototypeConfig } from '../../../components/layout/PrototypeConfig';
 import { PROJECT_RECORDS } from '../../../data/projects';
-import { activeProductSideNav, personaById } from '../../../experiments/config';
+import { activeProductSideNav, connectEditionLabel, personaById } from '../../../experiments/config';
 import { useExperiment } from '../../../experiments/ExperimentContext';
 import { usePageTitle } from '../../../hooks/usePageTitle';
 import { PRODUCTS, type ProductId } from '../../../products';
@@ -220,6 +220,8 @@ export function ConnectProjectShell() {
   const menuRef = useRef<HTMLElement>(null);
   const userCard = personaById(config.persona).user;
   const [appsMenuOpen, setAppsMenuOpen] = useState(false);
+  const siteManagement = config.products.connect.edition === 'site-management';
+  const productName = connectEditionLabel(config.products.connect.edition);
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -228,7 +230,15 @@ export function ConnectProjectShell() {
     }
     applyRailVisibility(menu, new Set(checkedIds));
   }, [checkedIds]);
-  usePageTitle(project?.name ?? 'Project not found', 'Trimble Connect');
+  useLayoutEffect(() => {
+    const logoButton = document.querySelector('.connect-project-navbar .logo');
+    if (!(logoButton instanceof HTMLElement)) {
+      return;
+    }
+
+    logoButton.setAttribute('aria-label', productName);
+  }, [appsMenuOpen, productName]);
+  usePageTitle(project?.name ?? 'Project not found', productName);
 
   if (!project) {
     return (
@@ -259,7 +269,7 @@ export function ConnectProjectShell() {
     <div className="connect-project-shell">
       <ModusWcNavbar
         appsMenuOpen={appsMenuOpen}
-        customClass="app-shell-navbar connect-project-navbar sticky top-0"
+        customClass={`app-shell-navbar connect-project-navbar sticky top-0${siteManagement ? ' connect-site-management' : ''}`}
         logoName="connect"
         mainMenuOpen={false}
         userCard={userCard}
@@ -288,29 +298,33 @@ export function ConnectProjectShell() {
         <div slot="apps">
           <ModusWcPanel aria-label="Products" floating height="auto" width="fit-content">
             <div slot="body" className="app-product-grid">
-              {PRODUCTS.map((product) => (
-                <ModusWcButton
-                  key={product.id}
-                  aria-current={product.id === 'connect' ? 'page' : undefined}
-                  aria-label={product.label}
-                  color="tertiary"
-                  disabled={product.id === 'worksmanager' || product.id === 'admin-portal'}
-                  size="sm"
-                  variant="borderless"
-                  onButtonClick={() => {
-                    if (product.id === 'worksmanager' || product.id === 'admin-portal') {
-                      return;
+              {PRODUCTS.map((product) => {
+                const opensProduct =
+                  product.id !== 'worksmanager' && product.id !== 'admin-portal';
+                return (
+                  <ModusWcButton
+                    key={product.id}
+                    aria-current={product.id === 'connect' ? 'page' : undefined}
+                    aria-label={product.label}
+                    color="tertiary"
+                    size="sm"
+                    variant="borderless"
+                    onButtonClick={
+                      opensProduct
+                        ? () => {
+                            navigate(product.homePath);
+                            setAppsMenuOpen(false);
+                          }
+                        : undefined
                     }
-                    navigate(product.homePath);
-                    setAppsMenuOpen(false);
-                  }}
-                >
-                  <span className="app-product-tile">
-                    <ModusWcLogo alt="" emblem name={PRODUCT_EMBLEM[product.id]} />
-                    <ModusWcTypography size="sm" label={product.label} />
-                  </span>
-                </ModusWcButton>
-              ))}
+                  >
+                    <span className="app-product-tile">
+                      <ModusWcLogo alt="" emblem name={PRODUCT_EMBLEM[product.id]} />
+                      <ModusWcTypography size="sm" label={product.label} />
+                    </span>
+                  </ModusWcButton>
+                );
+              })}
             </div>
           </ModusWcPanel>
         </div>

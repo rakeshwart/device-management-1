@@ -1,3 +1,6 @@
+import assetBaseStationActive from '../assets/map-markers/assets/basestation_active.svg';
+import assetBaseStationNotReporting from '../assets/map-markers/assets/basestation_notreporting.svg';
+import assetBaseStationWarning from '../assets/map-markers/assets/basestation_warning.svg';
 import assetDefaultActive from '../assets/map-markers/assets/default_active.svg';
 import assetDefaultNotReporting from '../assets/map-markers/assets/default_notreporting.svg';
 import assetDefaultWarning from '../assets/map-markers/assets/default_warning.svg';
@@ -10,6 +13,12 @@ import excavatorWarning from '../assets/map-markers/assets/excavator_warning.svg
 import assetTabletActive from '../assets/map-markers/assets/tablet_active.svg';
 import assetTabletNotReporting from '../assets/map-markers/assets/tablet_notreporting.svg';
 import assetTabletWarning from '../assets/map-markers/assets/tablet_warning.svg';
+import compactorActive from '../assets/map-markers/assets/Compactor_active.svg';
+import compactorNotReporting from '../assets/map-markers/assets/Compactor_notreporting.svg';
+import compactorWarning from '../assets/map-markers/assets/Compactor_warning.svg';
+import deviceBaseStationActive from '../assets/map-markers/devices/basestation_active.svg';
+import deviceBaseStationNotReporting from '../assets/map-markers/devices/basestation_notreporting.svg';
+import deviceBaseStationWarning from '../assets/map-markers/devices/basestation_warning.svg';
 import cb460Active from '../assets/map-markers/devices/CB460_active.svg';
 import cb460NotReporting from '../assets/map-markers/devices/CB460_notreporting.svg';
 import cb460Warning from '../assets/map-markers/devices/CB460_warning.svg';
@@ -25,6 +34,9 @@ import deviceTabletWarning from '../assets/map-markers/devices/tablet_warning.sv
 import tsc7Active from '../assets/map-markers/devices/TSC7_active.svg';
 import tsc7NotReporting from '../assets/map-markers/devices/TSC7_notreporting.svg';
 import tsc7Warning from '../assets/map-markers/devices/TSC7_warning.svg';
+import versoActive from '../assets/map-markers/devices/verso_active.svg';
+import versoNotReporting from '../assets/map-markers/devices/verso_notreporting.svg';
+import versoWarning from '../assets/map-markers/devices/verso_warning.svg';
 
 import type { DeviceConnectivity } from './devices';
 
@@ -55,6 +67,16 @@ const DEVICE_MARKERS: Record<string, MarkerSet> = {
     notreporting: tsc7NotReporting,
     warning: tsc7Warning,
   },
+  VERSO: {
+    active: versoActive,
+    notreporting: versoNotReporting,
+    warning: versoWarning,
+  },
+  R750: {
+    active: deviceBaseStationActive,
+    notreporting: deviceBaseStationNotReporting,
+    warning: deviceBaseStationWarning,
+  },
   tablet: {
     active: deviceTabletActive,
     notreporting: deviceTabletNotReporting,
@@ -78,10 +100,20 @@ const ASSET_MARKERS: Record<string, MarkerSet> = {
     notreporting: excavatorNotReporting,
     warning: excavatorWarning,
   },
+  compactor: {
+    active: compactorActive,
+    notreporting: compactorNotReporting,
+    warning: compactorWarning,
+  },
   tablet: {
     active: assetTabletActive,
     notreporting: assetTabletNotReporting,
     warning: assetTabletWarning,
+  },
+  basestation: {
+    active: assetBaseStationActive,
+    notreporting: assetBaseStationNotReporting,
+    warning: assetBaseStationWarning,
   },
   default: {
     active: assetDefaultActive,
@@ -136,6 +168,12 @@ function deviceFamily(model: string): string {
   if (key === 'tsc7') {
     return 'TSC7';
   }
+  if (key === 'verso') {
+    return 'VERSO';
+  }
+  if (key === 'r750') {
+    return 'R750';
+  }
   return 'default';
 }
 
@@ -144,11 +182,17 @@ function assetFamily(type: string): string {
   if (key.includes('excavator')) {
     return 'excavator';
   }
+  if (key.includes('compactor')) {
+    return 'compactor';
+  }
   if (key.includes('dozer')) {
     return 'dozer';
   }
   if (key.includes('tablet')) {
     return 'tablet';
+  }
+  if (key.includes('gnss') || key.includes('receiver')) {
+    return 'basestation';
   }
   return 'default';
 }

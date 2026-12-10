@@ -9,8 +9,8 @@ import {
 import type { ITableColumn } from '@trimble-oss/moduswebcomponents';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import deviceIcon from '../../../assets/custom-icons/device.svg';
 import { NO_ASSOCIATED_ASSET } from '../../../data/assets';
+import { deviceListIcon } from '../../../data/listIcons';
 import type { Device } from '../../../data/devices';
 import { useFleet } from '../../../data/FleetContext';
 import { closeModusDialog, showModusDialog } from './modusDialog';
@@ -33,31 +33,22 @@ type DeviceTableProps = {
   onRemoveDevices: () => void;
 };
 
-const DEVICE_ICON_SIZE = '24px';
+function renderDeviceName(value: unknown, row: unknown): HTMLElement {
+  const wrap = document.createElement('span');
+  wrap.className = 'project-devices-name';
 
-function renderDeviceName(value: unknown): HTMLElement {
-  const row = document.createElement('span');
-  row.style.display = 'inline-flex';
-  row.style.alignItems = 'center';
-  row.style.gap = 'var(--modus-wc-spacing-sm, 0.5rem)';
-  row.style.minWidth = '0';
-
-  const icon = document.createElement('span');
-  icon.setAttribute('aria-hidden', 'true');
-  icon.style.display = 'inline-block';
-  icon.style.width = DEVICE_ICON_SIZE;
-  icon.style.height = DEVICE_ICON_SIZE;
-  icon.style.flexShrink = '0';
-  icon.style.backgroundColor = 'currentColor';
-  const mask = `url("${deviceIcon}") center / ${DEVICE_ICON_SIZE} ${DEVICE_ICON_SIZE} no-repeat`;
-  icon.style.mask = mask;
-  icon.style.setProperty('-webkit-mask', mask);
+  const model = typeof row === 'object' && row != null && 'model' in row ? row.model : '';
+  const icon = document.createElement('img');
+  icon.alt = '';
+  icon.src = deviceListIcon(typeof model === 'string' ? model : '');
+  icon.width = 24;
+  icon.height = 24;
 
   const label = document.createElement('span');
   label.textContent = typeof value === 'string' ? value : '';
 
-  row.append(icon, label);
-  return row;
+  wrap.append(icon, label);
+  return wrap;
 }
 
 function sameIds(left: string[], right: string[]): boolean {

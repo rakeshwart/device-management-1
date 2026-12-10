@@ -3,13 +3,16 @@ import { useState } from 'react';
 
 import { serverLocationLabel } from '../../../data/devices';
 import { PROJECT_RECORDS } from '../../../data/projects';
+import { connectEditionLabel } from '../../../experiments/config';
+import { useExperiment } from '../../../experiments/ExperimentContext';
 import { usePageTitle } from '../../../hooks/usePageTitle';
 import { ProjectCard } from '../components/ProjectCard';
 
 const REGION_ID = 'northAmerica';
 
 export function ConnectProjectsPage() {
-  usePageTitle('Projects', 'Trimble Connect');
+  const { config } = useExperiment();
+  usePageTitle('Projects', connectEditionLabel(config.products.connect.edition));
   const [view] = useState<'grid'>('grid');
   const projects = PROJECT_RECORDS.filter((project) => project.location === REGION_ID);
   const regionLabel = serverLocationLabel(REGION_ID);

@@ -7,10 +7,11 @@ import {
 import type { MapEntityView } from './mapScene';
 
 export type DetailsLocationState = {
-  returnTo: 'map' | 'devices' | 'asset' | 'device';
+  returnTo: 'map' | 'devices' | 'asset' | 'device' | 'project';
   entityView?: MapEntityView;
   assetId?: string;
   deviceId?: string;
+  returnPath?: string;
   parent?: DetailsLocationState;
 };
 
@@ -19,7 +20,21 @@ const RETURN_TARGETS = new Set<DetailsLocationState['returnTo']>([
   'devices',
   'asset',
   'device',
+  'project',
 ]);
+
+function isProjectReturnPath(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    value.length < 300 &&
+    (value.startsWith('/connect/') || value.startsWith('/worksmanager/projects/')) &&
+    !value.startsWith('//') &&
+    !value.includes('..') &&
+    !value.includes('\\') &&
+    !value.includes('?') &&
+    !value.includes('#')
+  );
+}
 
 export function detailsStateFrom(value: unknown): DetailsLocationState | null {
   if (!value || typeof value !== 'object') {
@@ -28,6 +43,10 @@ export function detailsStateFrom(value: unknown): DetailsLocationState | null {
 
   const state = value as DetailsLocationState;
   if (!RETURN_TARGETS.has(state.returnTo)) {
+    return null;
+  }
+
+  if (state.returnTo === 'project' && !isProjectReturnPath(state.returnPath)) {
     return null;
   }
 
@@ -66,6 +85,10 @@ export function assetFromDeviceState(
   };
 }
 
+export function projectDeviceState(returnPath: string): DetailsLocationState {
+  return { returnTo: 'project', returnPath };
+}
+
 export function backLocation(state: DetailsLocationState | null): {
   pathname: string;
   state?: DetailsLocationState;
@@ -86,6 +109,10 @@ export function backLocation(state: DetailsLocationState | null): {
       pathname: deviceDetailsPath(state.deviceId),
       state: state.parent ?? listDeviceState(),
     };
+  }
+
+  if (state?.returnTo === 'project' && state.returnPath) {
+    return { pathname: state.returnPath };
   }
 
   return {

@@ -100,6 +100,10 @@ export default function App() {
                 path="/worksmanager/projects/:projectId/devices"
                 element={<WorksManagerDevicesPage />}
               />
+              <Route
+                path="/worksmanager/projects/:projectId/devices/:deviceId"
+                element={<DeviceDetailsPage />}
+              />
 
               <Route path="/connect" element={<Navigate to="/connect/projects" replace />} />
               <Route path="/connect/projects" element={<ConnectProjectsPage />} />
@@ -115,6 +119,8 @@ export default function App() {
             <Route path="/connect/:projectId" element={<ConnectProjectShell />}>
               <Route index element={<Navigate to="data" replace />} />
               <Route path="data" element={<ConnectDataPage />} />
+              <Route path="data/:folderId" element={<ConnectDataPage />} />
+              <Route path="devices/:deviceId" element={<DeviceDetailsPage />} />
               <Route path="settings/:setting" element={<ConnectSectionPage />} />
               <Route path=":section" element={<ConnectSectionPage />} />
             </Route>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 
-import { activeProductSideNav } from '../../experiments/config';
+import { activeProductSideNav, connectEditionLabel } from '../../experiments/config';
 import { useExperiment } from '../../experiments/ExperimentContext';
 import { useViewportWidth } from '../../hooks/useViewportWidth';
 import { navFromPath, PRIMARY_NAV, visibleNavItems } from '../../modules/device-management/nav';
@@ -99,7 +99,11 @@ export function AppShell() {
     <div className="app-shell">
       <AppNavbar
         isWide={isPush}
-        productLabel={product.label}
+        productLabel={
+          product.id === 'connect'
+            ? connectEditionLabel(config.products.connect.edition)
+            : product.label
+        }
         showMainMenu={!isConnectProjects}
         onToggleNav={handleToggleNav}
       />

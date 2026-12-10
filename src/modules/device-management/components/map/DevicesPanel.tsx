@@ -21,6 +21,7 @@ import {
   type MapAssetItem,
   type MapDeviceItem,
 } from '../../../../data/mapEntities';
+import { assetListIcon, deviceListIcon } from '../../../../data/listIcons';
 import {
   GEOFENCE_GROUPS,
   MAP_GEOFENCES,
@@ -94,7 +95,7 @@ function DeviceRow({
           alt=""
           className="map-list-marker"
           height={24}
-          src={device.markerUrl}
+          src={deviceListIcon(device.model)}
           width={24}
         />
         <ModusWcIcon
@@ -136,7 +137,7 @@ function AssetRow({
         className="map-list-marker"
         height={24}
         slot="start-icon"
-        src={asset.markerUrl}
+        src={assetListIcon(asset.type)}
         width={24}
       />
     </ModusWcMenuItem>

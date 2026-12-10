@@ -1,5 +1,5 @@
 import { assetDetailsPath, deviceDetailsPath } from '../modules/device-management/paths';
-import { NO_ASSOCIATED_ASSET, type Asset } from './assets';
+import { NO_ASSOCIATED_ASSET, UNAVAILABLE, type Asset } from './assets';
 import { DEVICES } from './devices';
 import {
   assetMarkerUrl,
@@ -48,6 +48,7 @@ export type MapAssetItem = {
   projectSearch: string;
   locationLabel: string;
   deviceCount: number;
+  lastReport: string;
   latitude: number;
   longitude: number;
   reporting: ReportingState;
@@ -63,6 +64,33 @@ export type MapPin = {
 };
 
 const DEVICE_BY_ID = new Map(DEVICES.map((device) => [device.id, device]));
+
+const REPORTED_AT = new Intl.DateTimeFormat('en-US', {
+  day: 'numeric',
+  hour: 'numeric',
+  hour12: true,
+  minute: '2-digit',
+  month: 'short',
+  timeZone: 'UTC',
+  year: 'numeric',
+});
+
+export function reportedAtLabel(value: string | null): string {
+  if (!value?.trim()) {
+    return UNAVAILABLE;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return UNAVAILABLE;
+  }
+
+  const parts = REPORTED_AT.formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? '';
+
+  return `${part('month')} ${part('day')}, ${part('year')}, ${part('hour')}:${part('minute')} ${part('dayPeriod').toLowerCase()}`;
+}
 
 function deviceCountText(count: number): string {
   return `${count} ${count === 1 ? 'device' : 'devices'}`;
@@ -108,6 +136,7 @@ export function buildMapAssets(assets: Asset[], projects: Project[]): MapAssetIt
       projectSearch: assigned.map((project) => project.name).join(' '),
       locationLabel: asset.locationLabel,
       deviceCount: asset.deviceIds.length,
+      lastReport: reportedAtLabel(asset.lastReported),
       latitude: asset.latitude,
       longitude: asset.longitude,
       reporting,
@@ -179,11 +208,11 @@ export function assetSelection(asset: MapAssetItem): MapSelection {
 }
 
 export function assetRowDetail(asset: MapAssetItem): string {
-  return `${asset.type} · ${asset.projectName} · ${asset.locationLabel} · ${deviceCountText(asset.deviceCount)}`;
+  return `${asset.type} · ${asset.lastReport}`;
 }
 
 export function deviceRowDetail(device: MapDeviceItem): string {
-  return `${device.model} · ${device.reportingLabel} · ${device.assetName}`;
+  return `${device.model} · ${device.lastReport}`;
 }
 
 export function toMapPin(item: {
