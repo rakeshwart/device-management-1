@@ -59,7 +59,7 @@ export const PRODUCTS: readonly ProductDefinition[] = [
   },
   {
     id: 'admin-portal',
-    label: 'Admin Portal',
+    label: 'Admin Console',
     pathPrefix: '/admin-portal',
     homePath: '/admin-portal/account/users',
     nav: [

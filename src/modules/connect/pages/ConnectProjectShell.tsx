@@ -299,8 +299,7 @@ export function ConnectProjectShell() {
           <ModusWcPanel aria-label="Products" floating height="auto" width="fit-content">
             <div slot="body" className="app-product-grid">
               {PRODUCTS.map((product) => {
-                const opensProduct =
-                  product.id !== 'worksmanager' && product.id !== 'admin-portal';
+                const opensProduct = product.id !== 'worksmanager';
                 return (
                   <ModusWcButton
                     key={product.id}

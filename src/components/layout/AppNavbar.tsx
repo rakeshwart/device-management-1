@@ -84,8 +84,7 @@ export function AppNavbar({
           <div slot="body" className="app-product-grid">
             {PRODUCTS.map((product) => {
               const current = product.label === productLabel;
-              const opensProduct =
-                product.id !== 'worksmanager' && product.id !== 'admin-portal';
+              const opensProduct = product.id !== 'worksmanager';
               return (
                 <ModusWcButton
                   key={product.id}
