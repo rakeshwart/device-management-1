@@ -39,17 +39,31 @@ export type RemoteAccessStatus =
   | 'offline'
   | 'notApplicable';
 
+/** Positioning and GNSS reported by an EC520 or EC520-W. */
+export type MachineDetails = {
+  designType: string;
+  height: string;
+  heading: string;
+  coordinateSystem: string;
+  correctionSource: string;
+  gnssPrecision: string;
+  radioIntegrity: string;
+};
+
 export type Device = {
   id: string;
   name: string;
   model: string;
   description: string;
+  activeDesign: string;
   category: DeviceCategory;
   serialNumber: string;
   currentFirmware: string;
   availableFirmware: string;
   lastUpdated: string;
   lastReported: string;
+  warrantyDate: string;
+  designsPublished: number;
   remoteAccessStatus: RemoteAccessStatus;
   approximateLocation: string;
   latitude: string;
@@ -60,6 +74,7 @@ export type Device = {
   serverLocationId: ServerLocationId;
   connectivity: DeviceConnectivity;
   projects: DeviceProjectAssignment[];
+  machine: MachineDetails | null;
 };
 
 const CATEGORIES = [
@@ -103,9 +118,104 @@ type LoadedDevice = {
   category: DeviceCategory;
 };
 
+/** Models kept in the JSON for later reuse. They do not appear in the prototype. */
+const HIDDEN_PROTOTYPE_MODELS = new Set<string>([
+  'EM',
+  'Mobile',
+  'TSC3',
+  'CB430',
+  'CB450',
+  'CD700',
+  'BX992-X',
+  'MPS865',
+  'R750-2',
+  'R780',
+  'R780-2',
+  'SPS-Series',
+  'RTS-Series',
+  'CR30',
+  'R58',
+  'R12i',
+  'R980',
+  'MC10',
+  'ST30',
+  'S-Series',
+  'Alloy',
+  'SNM941',
+]);
+
+function readActiveDesign(record: object): string {
+  if (!('activeDesign' in record) || typeof record.activeDesign !== 'string') {
+    return '—';
+  }
+
+  const trimmed = record.activeDesign.trim();
+  return trimmed || '—';
+}
+
+const MACHINE_MODELS = new Set(['EC520', 'EC520-W']);
+
+const MACHINE_FIELDS = [
+  'designType',
+  'height',
+  'heading',
+  'coordinateSystem',
+  'correctionSource',
+  'gnssPrecision',
+  'radioIntegrity',
+] as const;
+
+function readMachineField(record: object, key: (typeof MACHINE_FIELDS)[number]): string | null {
+  if (!(key in record)) {
+    return null;
+  }
+
+  const value = (record as Record<string, unknown>)[key];
+  if (typeof value !== 'string') {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  return trimmed || null;
+}
+
+function readMachine(record: object, deviceId: string, model: string): MachineDetails | null {
+  const fields = MACHINE_FIELDS.map((key) => readMachineField(record, key));
+  const present = fields.some((value) => value != null);
+
+  if (!MACHINE_MODELS.has(model)) {
+    if (present) {
+      throw new Error(`${deviceId} is not a machine control display`);
+    }
+
+    return null;
+  }
+
+  if (fields.some((value) => value == null)) {
+    throw new Error(`${deviceId} is missing machine details`);
+  }
+
+  return {
+    designType: fields[0] ?? '',
+    height: fields[1] ?? '',
+    heading: fields[2] ?? '',
+    coordinateSystem: fields[3] ?? '',
+    correctionSource: fields[4] ?? '',
+    gnssPrecision: fields[5] ?? '',
+    radioIntegrity: fields[6] ?? '',
+  };
+}
+
+function readDesignsPublished(record: object): number {
+  if (!('designsPublished' in record) || typeof record.designsPublished !== 'number') {
+    return 0;
+  }
+
+  return record.designsPublished;
+}
+
 function loadDevices(): LoadedDevice[] {
   const seenIds = new Set<string>();
-  const seenModels = new Set<string>();
 
   return deviceRecords.map((record) => {
     if (!isServerLocationId(record.serverLocation)) {
@@ -126,9 +236,6 @@ function loadDevices(): LoadedDevice[] {
     if (seenIds.has(record.deviceId)) {
       throw new Error(`Duplicate device id: ${record.deviceId}`);
     }
-    if (seenModels.has(record.deviceModel)) {
-      throw new Error(`Duplicate device model: ${record.deviceModel}`);
-    }
     if (record.remoteAccessSupported === 'no' && record.remoteAccessStatus !== 'notApplicable') {
       throw new Error(`${record.deviceId} does not support remote access`);
     }
@@ -146,7 +253,6 @@ function loadDevices(): LoadedDevice[] {
     }
 
     seenIds.add(record.deviceId);
-    seenModels.add(record.deviceModel);
 
     return {
       category: record.category,
@@ -155,12 +261,15 @@ function loadDevices(): LoadedDevice[] {
         name: record.deviceName,
         model: record.deviceModel,
         description: record.description,
+        activeDesign: readActiveDesign(record),
         category: record.category,
         serialNumber: record.serialNumber,
         currentFirmware: record.fieldSoftware,
         availableFirmware: record.availableFirmware,
         lastUpdated: record.lastReported,
         lastReported: record.lastReported,
+        warrantyDate: record.warrantyDate,
+        designsPublished: readDesignsPublished(record),
         remoteAccessStatus: record.remoteAccessStatus,
         approximateLocation: record.lastKnownLocation.label,
         latitude: String(record.lastKnownLocation.latitude),
@@ -174,6 +283,7 @@ function loadDevices(): LoadedDevice[] {
           projectId: assignment.projectId,
           active: assignment.active,
         })),
+        machine: readMachine(record, record.deviceId, record.deviceModel),
       },
     };
   });
@@ -181,7 +291,13 @@ function loadDevices(): LoadedDevice[] {
 
 const LOADED_DEVICES = loadDevices();
 
-export const DEVICES: Device[] = LOADED_DEVICES.map((item) => item.device);
+/** Every device in the JSON, including models hidden from the prototype. */
+export const CATALOG_DEVICES: Device[] = LOADED_DEVICES.map((item) => item.device);
+
+/** Devices the prototype lists, maps, and assigns to projects. */
+export const DEVICES: Device[] = CATALOG_DEVICES.filter(
+  (device) => !HIDDEN_PROTOTYPE_MODELS.has(device.model),
+);
 
 export function devicesForProject(projectId: string): Device[] {
   return DEVICES.filter((device) =>
@@ -192,9 +308,7 @@ export function devicesForProject(projectId: string): Device[] {
 export const INITIAL_GROUPS: DeviceGroup[] = CATEGORIES.map((category) => ({
   id: category.id,
   label: category.label,
-  deviceIds: LOADED_DEVICES.flatMap((item) =>
-    item.category === category.label ? [item.device.id] : [],
-  ),
+  deviceIds: DEVICES.filter((device) => device.category === category.label).map((device) => device.id),
 }));
 
 export function deviceCountLabel(count: number): string {

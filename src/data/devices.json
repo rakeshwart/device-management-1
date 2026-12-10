@@ -103,14 +103,16 @@
     "category": "Data collectors",
     "serialNumber": "TSC718510004",
     "accountName": "TRIMBLE CEC",
-    "description": "Windows-based rugged field controller for surveying and Siteworks workflows",
+    "description": "—",
+    "activeDesign": "Bassin Survey_TBCsync.V04",
     "deviceLicenseStatus": "Licensed",
-    "deviceName": "Harbor Blvd controller",
+    "deviceName": "TSC JAJ234710027",
     "isShared": true,
-    "lastReported": "Nov 17, 2026, 11:20 am",
+    "lastReported": "Nov 22, 2026, 11:20 am",
     "fieldSoftware": "4.2.1",
     "availableFirmware": "4.3.5",
     "warrantyDate": "Sep 30, 2028",
+    "designsPublished": 3,
     "connectivity": "on",
     "remoteAccessSupported": "yes",
     "remoteAccessStatus": "needsUpgrade",
@@ -122,12 +124,40 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
+        "projectId": "wuhrHCBI7X4",
+        "active": false
+      },
+      {
+        "projectId": "g432DvVWd38",
+        "active": false
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
+        "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
         "projectId": "yZ6aB7cD8eF",
         "active": true
       },
       {
         "projectId": "gH9iJ0kL1mN",
         "active": true
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
       }
     ],
     "battery": "41%",
@@ -140,14 +170,16 @@
     "category": "Data collectors",
     "serialNumber": "DAP185100066",
     "accountName": "TRIMBLE CEC",
-    "description": "Rugged tablet used for field surveying and machine/site workflows",
+    "description": "Password: 481kmp",
+    "activeDesign": "—",
     "deviceLicenseStatus": "Licensed",
-    "deviceName": "Pine Street tablet",
+    "deviceName": "Rick's Tablet",
     "isShared": false,
-    "lastReported": "Nov 19, 2026, 3:29 am",
+    "lastReported": "Dec 7, 2026, 3:29 am",
     "fieldSoftware": "1.0.19301.215",
     "availableFirmware": "1.0.19301.215",
     "warrantyDate": "-",
+    "designsPublished": 1,
     "connectivity": "off",
     "remoteAccessSupported": "yes",
     "remoteAccessStatus": "offline",
@@ -159,15 +191,39 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
-        "projectId": "wX5yZ6aB7cD",
-        "active": true
-      },
-      {
         "projectId": "wuhrHCBI7X4",
         "active": false
       },
       {
+        "projectId": "g432DvVWd38",
+        "active": false
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
+        "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
         "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": true
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
         "active": false
       }
     ],
@@ -181,14 +237,16 @@
     "category": "Groundworks",
     "serialNumber": "VER185100006",
     "accountName": "TRIMBLE CEC",
-    "description": "Groundworks field computer for drilling, piling and ground improvement operations",
+    "description": "PW = Drift9",
+    "activeDesign": "No Design Selected",
     "deviceLicenseStatus": "Licensed",
     "deviceName": "Denver drill computer",
     "isShared": false,
-    "lastReported": "Nov 16, 2026, 4:18 pm",
+    "lastReported": "Aug 9, 2026, 4:18 pm",
     "fieldSoftware": "3.8.0",
     "availableFirmware": "3.8.0",
     "warrantyDate": "Jan 12, 2028",
+    "designsPublished": 2,
     "connectivity": "on",
     "remoteAccessSupported": "yes",
     "remoteAccessStatus": "available",
@@ -279,14 +337,16 @@
     "category": "Machine control",
     "serialNumber": "CB4601851009",
     "accountName": "TRIMBLE CEC",
-    "description": "Advanced GCS900 machine control display for grading and earthmoving",
+    "description": "Password - cat214",
+    "activeDesign": "—",
     "deviceLicenseStatus": "Licensed",
-    "deviceName": "Phoenix grader display",
+    "deviceName": "TNZ 160M3",
     "isShared": false,
-    "lastReported": "Nov 11, 2026, 7:55 am",
+    "lastReported": "May 9, 2026, 7:55 am",
     "fieldSoftware": "4.2.1",
     "availableFirmware": "4.3.5",
     "warrantyDate": "Dec 1, 2027",
+    "designsPublished": 4,
     "connectivity": "on",
     "remoteAccessSupported": "yes",
     "remoteAccessStatus": "needsUpgrade",
@@ -298,8 +358,40 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
+        "projectId": "wuhrHCBI7X4",
+        "active": false
+      },
+      {
+        "projectId": "g432DvVWd38",
+        "active": false
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
         "projectId": "pR8sT1uVw2X",
         "active": true
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
       }
     ],
     "battery": "33%",
@@ -345,14 +437,16 @@
     "category": "Machine control",
     "serialNumber": "EC5201851011",
     "accountName": "TRIMBLE CEC",
-    "description": "Earthworks machine control controller for 3D grading and excavation",
+    "description": "D6 LGP 14A - PW = North7",
+    "activeDesign": "Sanders Dam Eastend Design 22.10.19.V05",
     "deviceLicenseStatus": "Licensed",
-    "deviceName": "Ottawa Earthworks box",
+    "deviceName": "D6 14A EW",
     "isShared": false,
-    "lastReported": "Nov 8, 2026, 5:31 pm",
+    "lastReported": "Dec 2, 2026, 5:31 pm",
     "fieldSoftware": "5.1.2",
     "availableFirmware": "5.1.2",
     "warrantyDate": "Apr 22, 2028",
+    "designsPublished": 5,
     "connectivity": "off",
     "remoteAccessSupported": "yes",
     "remoteAccessStatus": "offline",
@@ -364,46 +458,9 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
-        "projectId": "g432DvVWd38",
-        "active": true
-      },
-      {
-        "projectId": "k7NpQ2mLx9A",
-        "active": false
-      },
-      {
         "projectId": "wuhrHCBI7X4",
         "active": false
-      }
-    ],
-    "battery": "19%",
-    "signal": "Offline",
-    "updateFrequency": "15 min"
-  },
-  {
-    "deviceId": "n7K1xG4eR5s",
-    "deviceModel": "EC520-W",
-    "category": "Machine control",
-    "serialNumber": "EC520W1851012",
-    "accountName": "TRIMBLE CEC",
-    "description": "Wireless-enabled Earthworks machine control controller",
-    "deviceLicenseStatus": "Licensed",
-    "deviceName": "Chicago Earthworks box",
-    "isShared": false,
-    "lastReported": "Nov 19, 2026, 1:12 am",
-    "fieldSoftware": "5.1.2",
-    "availableFirmware": "5.1.2",
-    "warrantyDate": "Apr 22, 2028",
-    "connectivity": "on",
-    "remoteAccessSupported": "yes",
-    "remoteAccessStatus": "available",
-    "lastKnownLocation": {
-      "label": "Sanders Dam pad",
-      "latitude": 39.898,
-      "longitude": -105.1264
-    },
-    "serverLocation": "northAmerica",
-    "projects": [
+      },
       {
         "projectId": "g432DvVWd38",
         "active": true
@@ -415,11 +472,112 @@
       {
         "projectId": "pR8sT1uVw2X",
         "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
+      }
+    ],
+    "battery": "19%",
+    "signal": "Offline",
+    "updateFrequency": "15 min",
+    "designType": "ElevationAndSlope",
+    "height": "1647.6 m",
+    "heading": "84.2",
+    "coordinateSystem": "Sanders Dam site calibration",
+    "correctionSource": "Radio450,450112500,25.0",
+    "gnssPrecision": "Low",
+    "radioIntegrity": "22%"
+  },
+  {
+    "deviceId": "n7K1xG4eR5s",
+    "deviceModel": "EC520-W",
+    "category": "Machine control",
+    "serialNumber": "EC520W1851012",
+    "accountName": "TRIMBLE CEC",
+    "description": "TNZ CAT 325FLCR",
+    "activeDesign": "New Level 22.TNZ 325-07",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ CAT 325",
+    "isShared": false,
+    "lastReported": "Dec 8, 2026, 1:12 am",
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.1.2",
+    "warrantyDate": "Apr 22, 2028",
+    "designsPublished": 7,
+    "connectivity": "on",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "available",
+    "lastKnownLocation": {
+      "label": "Sanders Dam pad",
+      "latitude": 39.898,
+      "longitude": -105.1264
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": false
+      },
+      {
+        "projectId": "g432DvVWd38",
+        "active": true
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
+        "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
       }
     ],
     "battery": "76%",
     "signal": "Connected",
-    "updateFrequency": "5 min"
+    "updateFrequency": "5 min",
+    "designType": "ElevationAndSlope",
+    "height": "1646.1 m",
+    "heading": "-12.4",
+    "coordinateSystem": "Sanders Dam site calibration",
+    "correctionSource": "Radio450,450112500,25.0",
+    "gnssPrecision": "Medium",
+    "radioIntegrity": "84%"
   },
   {
     "deviceId": "p4M8zH3fT1t",
@@ -488,14 +646,16 @@
     "category": "Machine control",
     "serialNumber": "R75018510015",
     "accountName": "TRIMBLE CEC",
-    "description": "Modular GNSS receiver used as a base station or rover for surveying and machine control",
+    "description": "R750 6430R05389",
+    "activeDesign": "—",
     "deviceLicenseStatus": "Licensed",
     "deviceName": "London base station",
     "isShared": true,
-    "lastReported": "Nov 15, 2026, 9:26 am",
+    "lastReported": "Jun 9, 2026, 9:26 am",
     "fieldSoftware": "6.2.0",
     "availableFirmware": "6.2.0",
     "warrantyDate": "Feb 18, 2028",
+    "designsPublished": 2,
     "connectivity": "on",
     "remoteAccessSupported": "no",
     "remoteAccessStatus": "notApplicable",
@@ -623,11 +783,12 @@
     "category": "Machine control",
     "serialNumber": "SNM9411851019",
     "accountName": "TRIMBLE CEC",
-    "description": "Cellular communication module connecting machine control systems to Trimble cloud services",
+    "description": "—",
+    "activeDesign": "—",
     "deviceLicenseStatus": "Licensed",
-    "deviceName": "Singapore modem",
+    "deviceName": "SNM 37463776",
     "isShared": false,
-    "lastReported": "Nov 18, 2026, 4:50 am",
+    "lastReported": "Dec 8, 2026, 12:40 am",
     "fieldSoftware": "2.1.0",
     "availableFirmware": "2.1.0",
     "warrantyDate": "May 6, 2027",
@@ -642,6 +803,10 @@
     "serverLocation": "northAmerica",
     "projects": [
       {
+        "projectId": "wuhrHCBI7X4",
+        "active": false
+      },
+      {
         "projectId": "g432DvVWd38",
         "active": true
       },
@@ -651,6 +816,26 @@
       },
       {
         "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
         "active": false
       }
     ],
@@ -974,5 +1159,153 @@
     "battery": "46%",
     "signal": "Connected",
     "updateFrequency": "15 min"
+  },
+  {
+    "deviceId": "c8P2wN5kL9a",
+    "deviceModel": "EC520-W",
+    "category": "Machine control",
+    "serialNumber": "EC520W1851030",
+    "accountName": "TRIMBLE CEC",
+    "description": "TNZ CAT CS56",
+    "activeDesign": "Full Site (Kettlewell Drive) Earthworks.V03",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ 160M3",
+    "isShared": false,
+    "lastReported": "Dec 2, 2026, 9:40 am",
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.1.2",
+    "warrantyDate": "Apr 22, 2028",
+    "designsPublished": 6,
+    "connectivity": "on",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "available",
+    "lastKnownLocation": {
+      "label": "Kettlewell north",
+      "latitude": 39.8994,
+      "longitude": -105.1216
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      },
+      {
+        "projectId": "g432DvVWd38",
+        "active": false
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
+        "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
+      }
+    ],
+    "battery": "81%",
+    "signal": "Connected",
+    "updateFrequency": "5 min",
+    "designType": "ElevationAndSlope",
+    "height": "1651.4 m",
+    "heading": "126.8",
+    "coordinateSystem": "Kettlewell Drive site calibration",
+    "correctionSource": "Radio450,451137500,12.5",
+    "gnssPrecision": "Medium",
+    "radioIntegrity": "73%"
+  },
+  {
+    "deviceId": "d3Q7yR1mH6b",
+    "deviceModel": "EC520-W",
+    "category": "Machine control",
+    "serialNumber": "EC520W1851031",
+    "accountName": "TRIMBLE CEC",
+    "description": "Password: 518fgs",
+    "activeDesign": "Level - Middle of site.TNZ CAT 325",
+    "deviceLicenseStatus": "Licensed",
+    "deviceName": "TNZ520-07",
+    "isShared": false,
+    "lastReported": "Dec 8, 2026, 10:05 am",
+    "fieldSoftware": "5.1.2",
+    "availableFirmware": "5.1.2",
+    "warrantyDate": "Apr 22, 2028",
+    "designsPublished": 4,
+    "connectivity": "on",
+    "remoteAccessSupported": "yes",
+    "remoteAccessStatus": "available",
+    "lastKnownLocation": {
+      "label": "Kettlewell east",
+      "latitude": 39.8948,
+      "longitude": -105.1196
+    },
+    "serverLocation": "northAmerica",
+    "projects": [
+      {
+        "projectId": "wuhrHCBI7X4",
+        "active": true
+      },
+      {
+        "projectId": "g432DvVWd38",
+        "active": false
+      },
+      {
+        "projectId": "k7NpQ2mLx9A",
+        "active": false
+      },
+      {
+        "projectId": "pR8sT1uVw2X",
+        "active": false
+      },
+      {
+        "projectId": "yZ6aB7cD8eF",
+        "active": false
+      },
+      {
+        "projectId": "gH9iJ0kL1mN",
+        "active": false
+      },
+      {
+        "projectId": "oP2qR3sT4uV",
+        "active": false
+      },
+      {
+        "projectId": "wX5yZ6aB7cD",
+        "active": false
+      },
+      {
+        "projectId": "eF8gH9iJ0kL",
+        "active": false
+      }
+    ],
+    "battery": "64%",
+    "signal": "Connected",
+    "updateFrequency": "5 min",
+    "designType": "ElevationAndSlope",
+    "height": "1643.8 m",
+    "heading": "-41.6",
+    "coordinateSystem": "Kettlewell Drive site calibration",
+    "correctionSource": "Radio450,451137500,12.5",
+    "gnssPrecision": "Medium",
+    "radioIntegrity": "91%"
   }
 ]

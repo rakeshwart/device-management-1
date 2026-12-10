@@ -147,3 +147,7 @@ export function connectSectionPath(projectId: string, section: string): string {
 export function connectDataPath(projectId: string): string {
   return `/connect/${projectId}/data`;
 }
+
+export function connectFolderPath(projectId: string, folderId: string): string {
+  return `${connectDataPath(projectId)}/${folderId}`;
+}

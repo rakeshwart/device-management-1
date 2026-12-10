@@ -18,12 +18,18 @@ import {
   CONNECT_EDITIONS,
   INVENTORY_VIEWS,
   MANAGE_PROJECTS_VARIANTS,
+  EXPLORER_OBJECTS,
   PERSONAS,
+  PROJECT_DEVICE_ICONS,
+  PROJECT_DEVICES_VIEWS,
   activeProductSideNav,
   type ConnectEditionId,
+  type ExplorerObjectsId,
   type InventoryViewId,
   type ManageProjectsVariantId,
   type PersonaId,
+  type ProjectDeviceIconId,
+  type ProjectDevicesViewId,
 } from '../../experiments/config';
 import { useExperiment } from '../../experiments/ExperimentContext';
 import {
@@ -163,8 +169,16 @@ function ConnectEditionToggle({
 }
 
 function ProductSettingsPanel({ productId }: { productId: ProductId }) {
-  const { config, setManageProjects, setInventoryView, setConnectEdition, setSideNav } =
-    useExperiment();
+  const {
+    config,
+    setManageProjects,
+    setInventoryView,
+    setConnectEdition,
+    setProjectDevices,
+    setProjectDeviceIcon,
+    setExplorerObjects,
+    setSideNav,
+  } = useExperiment();
   const isDeviceManagement = productId === 'device-management';
   const sideNav = activeProductSideNav(config, productId);
   const navItems = checklistItems(productId);
@@ -179,6 +193,27 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
     (inventoryView: InventoryViewId) => (event: CustomEvent<InputEvent>) => {
       if (readChecked(event)) {
         setInventoryView(inventoryView);
+      }
+    };
+
+  const selectProjectDevices =
+    (view: ProjectDevicesViewId) => (event: CustomEvent<InputEvent>) => {
+      if (readChecked(event)) {
+        setProjectDevices(view);
+      }
+    };
+
+  const selectProjectDeviceIcon =
+    (icon: ProjectDeviceIconId) => (event: CustomEvent<InputEvent>) => {
+      if (readChecked(event)) {
+        setProjectDeviceIcon(icon);
+      }
+    };
+
+  const selectExplorerObjects =
+    (explorerObjects: ExplorerObjectsId) => (event: CustomEvent<InputEvent>) => {
+      if (readChecked(event)) {
+        setExplorerObjects(explorerObjects);
       }
     };
 
@@ -259,6 +294,94 @@ function ProductSettingsPanel({ productId }: { productId: ProductId }) {
                   size="sm"
                 >
                   <span>{view.description}</span>
+                </ModusWcTypography>
+              </div>
+            ))}
+          </>
+        ) : productId === 'connect' ? (
+          <>
+            <ModusWcTypography
+              customClass="app-muted"
+              hierarchy="p"
+              label="Project devices"
+              size="sm"
+              weight="semibold"
+            >
+              Project devices
+            </ModusWcTypography>
+            {PROJECT_DEVICES_VIEWS.map((view) => (
+              <div key={view.id} className="prototype-config-choice">
+                <ModusWcRadio
+                  aria-label={view.label}
+                  inputId={`prototype-project-devices-${view.id}`}
+                  label={view.label}
+                  name="prototype-project-devices"
+                  size="sm"
+                  value={config.products.connect.projectDevices === view.id}
+                  onInputChange={selectProjectDevices(view.id)}
+                />
+                <ModusWcTypography
+                  customClass="app-muted prototype-config-hint"
+                  hierarchy="p"
+                  label={view.description}
+                  size="sm"
+                >
+                  <span>{view.description}</span>
+                </ModusWcTypography>
+                {view.id === 'device' ? (
+                  <div className="prototype-config-subchoices">
+                    {PROJECT_DEVICE_ICONS.map((icon) => (
+                      <div key={icon.id} className="prototype-config-choice">
+                        <ModusWcRadio
+                          aria-label={icon.label}
+                          inputId={`prototype-project-device-icon-${icon.id}`}
+                          label={icon.label}
+                          name="prototype-project-device-icon"
+                          size="sm"
+                          value={config.products.connect.projectDeviceIcon === icon.id}
+                          onInputChange={selectProjectDeviceIcon(icon.id)}
+                        />
+                        <ModusWcTypography
+                          customClass="app-muted prototype-config-hint"
+                          hierarchy="p"
+                          label={icon.description}
+                          size="sm"
+                        >
+                          <span>{icon.description}</span>
+                        </ModusWcTypography>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ))}
+            <ModusWcTypography
+              customClass="app-muted"
+              hierarchy="p"
+              label="Objects in explorer"
+              size="sm"
+              weight="semibold"
+            >
+              Objects in explorer
+            </ModusWcTypography>
+            {EXPLORER_OBJECTS.map((option) => (
+              <div key={option.id} className="prototype-config-choice">
+                <ModusWcRadio
+                  aria-label={option.label}
+                  inputId={`prototype-explorer-objects-${option.id}`}
+                  label={option.label}
+                  name="prototype-explorer-objects"
+                  size="sm"
+                  value={config.products.connect.explorerObjects === option.id}
+                  onInputChange={selectExplorerObjects(option.id)}
+                />
+                <ModusWcTypography
+                  customClass="app-muted prototype-config-hint"
+                  hierarchy="p"
+                  label={option.description}
+                  size="sm"
+                >
+                  <span>{option.description}</span>
                 </ModusWcTypography>
               </div>
             ))}

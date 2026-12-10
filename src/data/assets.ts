@@ -10,7 +10,8 @@ export const NO_ASSOCIATED_ASSET = 'No associated asset';
 export const SCENARIO_DEVICE_IDS = {
   ec520: 'm2J6uF9cQ7r',
   ec520w: 'n7K1xG4eR5s',
-  snm941: 'v5T2fP4nA8z',
+  ec520wCompactor: 'c8P2wN5kL9a',
+  ec520wExcavator: 'd3Q7yR1mH6b',
   r750: 'r3P7bK1hW4v',
   tablet: 'e6W3hB9uG2f',
 } as const;
@@ -21,10 +22,24 @@ const PROJECT = {
   greenLine: 'k7NpQ2mLx9A',
   kettlewell: 'wuhrHCBI7X4',
   harbor: 'pR8sT1uVw2X',
+  bassin: 'yZ6aB7cD8eF',
   civic: 'gH9iJ0kL1mN',
   oakGrove: 'oP2qR3sT4uV',
   alpine: 'eF8gH9iJ0kL',
 } as const;
+
+/** Every North America project. Pacific Wharf is Asia and stays off this list. */
+const NORTH_AMERICA_PROJECTS = [
+  PROJECT.kettlewell,
+  PROJECT.sandersDam,
+  PROJECT.greenLine,
+  PROJECT.harbor,
+  PROJECT.bassin,
+  PROJECT.civic,
+  PROJECT.oakGrove,
+  PROJECT.riverway,
+  PROJECT.alpine,
+];
 
 /** Nested hardware from a status message. These are not catalog devices and cannot be opened. */
 export type ReportedComponent = {
@@ -86,6 +101,8 @@ const excavator = SCENE_SITES.excavator;
 const dozer = SCENE_SITES.dozer;
 const receiver = SCENE_SITES.receiver;
 const tablet = SCENE_SITES.tablet;
+const compactor = SCENE_SITES.compactor;
+const kettlewellExcavator = SCENE_SITES.kettlewellExcavator;
 
 export const ASSETS: Asset[] = [
   {
@@ -96,12 +113,12 @@ export const ASSETS: Asset[] = [
     model: '325FLCR (Two-piece boom)',
     serialNumber: null,
     attachmentName: 'Steelwrist X20 20190318',
-    lastReported: '2026-11-26T05:35:49Z',
-    projectIds: [PROJECT.sandersDam, PROJECT.greenLine, PROJECT.harbor],
+    lastReported: '2026-12-08T01:12:00Z',
+    projectIds: [...NORTH_AMERICA_PROJECTS],
     locationLabel: excavator.label,
     latitude: excavator.latitude,
     longitude: excavator.longitude,
-    deviceIds: [SCENARIO_DEVICE_IDS.ec520w, SCENARIO_DEVICE_IDS.snm941],
+    deviceIds: [SCENARIO_DEVICE_IDS.ec520w],
     components: EXCAVATOR_COMPONENTS,
   },
   {
@@ -112,7 +129,7 @@ export const ASSETS: Asset[] = [
     model: 'R750',
     serialNumber: '6430R05389',
     attachmentName: null,
-    lastReported: '2026-11-26T05:34:56Z',
+    lastReported: '2026-06-09T09:26:00Z',
     projectIds: [PROJECT.riverway, PROJECT.alpine, PROJECT.civic],
     locationLabel: receiver.label,
     latitude: receiver.latitude,
@@ -128,8 +145,8 @@ export const ASSETS: Asset[] = [
     model: null,
     serialNumber: null,
     attachmentName: null,
-    lastReported: null,
-    projectIds: [PROJECT.sandersDam, PROJECT.greenLine, PROJECT.kettlewell],
+    lastReported: '2026-12-02T17:31:00Z',
+    projectIds: [...NORTH_AMERICA_PROJECTS],
     locationLabel: dozer.label,
     latitude: dozer.latitude,
     longitude: dozer.longitude,
@@ -144,12 +161,44 @@ export const ASSETS: Asset[] = [
     model: null,
     serialNumber: 'DAD214200985',
     attachmentName: null,
-    lastReported: '2026-08-28T15:56:27Z',
-    projectIds: [PROJECT.riverway, PROJECT.kettlewell, PROJECT.oakGrove],
+    lastReported: '2026-12-07T03:29:00Z',
+    projectIds: [...NORTH_AMERICA_PROJECTS],
     locationLabel: tablet.label,
     latitude: tablet.latitude,
     longitude: tablet.longitude,
     deviceIds: [SCENARIO_DEVICE_IDS.tablet],
+    components: [],
+  },
+  {
+    id: 'asset-compactor',
+    name: 'Compactor',
+    type: 'Compactor',
+    make: null,
+    model: null,
+    serialNumber: null,
+    attachmentName: null,
+    lastReported: '2026-12-02T09:40:00Z',
+    projectIds: [...NORTH_AMERICA_PROJECTS],
+    locationLabel: compactor.label,
+    latitude: compactor.latitude,
+    longitude: compactor.longitude,
+    deviceIds: [SCENARIO_DEVICE_IDS.ec520wCompactor],
+    components: [],
+  },
+  {
+    id: 'asset-kettlewell-excavator',
+    name: 'Excavator',
+    type: 'Excavator',
+    make: null,
+    model: null,
+    serialNumber: null,
+    attachmentName: null,
+    lastReported: '2026-12-08T10:05:00Z',
+    projectIds: [...NORTH_AMERICA_PROJECTS],
+    locationLabel: kettlewellExcavator.label,
+    latitude: kettlewellExcavator.latitude,
+    longitude: kettlewellExcavator.longitude,
+    deviceIds: [SCENARIO_DEVICE_IDS.ec520wExcavator],
     components: [],
   },
 ];
@@ -215,6 +264,10 @@ export function assetById(assetId: string): Asset | undefined {
 
 export function assetForDevice(deviceId: string): Asset | undefined {
   return ASSETS.find((asset) => asset.deviceIds.includes(deviceId));
+}
+
+export function assetsForProject(projectId: string): Asset[] {
+  return ASSETS.filter((asset) => asset.projectIds.includes(projectId));
 }
 
 /** Server location shared by the asset's devices. Mixed fleets keep the first device's location. */

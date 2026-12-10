@@ -53,6 +53,12 @@ export type ProductPrototype = {
 
 export type ConnectEditionId = 'connect' | 'site-management';
 
+export type ProjectDevicesViewId = 'device' | 'asset';
+
+export type ProjectDeviceIconId = 'asset' | 'device';
+
+export type ExplorerObjectsId = 'filter' | 'dropdown';
+
 export type ConnectEdition = {
   id: ConnectEditionId;
   label: string;
@@ -62,6 +68,9 @@ export type ConnectSideNav = Record<ConnectEditionId, string[]>;
 
 export type ConnectPrototype = {
   edition: ConnectEditionId;
+  projectDevices: ProjectDevicesViewId;
+  projectDeviceIcon: ProjectDeviceIconId;
+  explorerObjects: ExplorerObjectsId;
   sideNav: ConnectSideNav;
 };
 
@@ -76,6 +85,10 @@ export const CONNECT_EDITIONS: readonly ConnectEdition[] = [
   { id: 'connect', label: 'Trimble Connect' },
   { id: 'site-management', label: 'Trimble Connect Site Management' },
 ];
+
+export function connectEditionLabel(edition: ConnectEditionId): string {
+  return CONNECT_EDITIONS.find((item) => item.id === edition)?.label ?? CONNECT_EDITIONS[0].label;
+}
 
 export type ExperimentConfig = {
   persona: PersonaId;
@@ -136,6 +149,57 @@ export const INVENTORY_VIEWS: readonly InventoryView[] = [
   },
 ];
 
+export const PROJECT_DEVICES_VIEWS: readonly {
+  id: ProjectDevicesViewId;
+  label: string;
+  description: string;
+}[] = [
+  {
+    id: 'device',
+    label: 'Device view',
+    description: 'Devices assigned to the project.',
+  },
+  {
+    id: 'asset',
+    label: 'Asset view',
+    description: 'Assets assigned to the project.',
+  },
+];
+
+export const EXPLORER_OBJECTS: readonly {
+  id: ExplorerObjectsId;
+  label: string;
+  description: string;
+}[] = [
+  {
+    id: 'filter',
+    label: 'Filter',
+    description: 'Filter the list by type.',
+  },
+  {
+    id: 'dropdown',
+    label: 'Dropdown',
+    description: 'Choose a type from a menu.',
+  },
+];
+
+export const PROJECT_DEVICE_ICONS: readonly {
+  id: ProjectDeviceIconId;
+  label: string;
+  description: string;
+}[] = [
+  {
+    id: 'asset',
+    label: 'Asset icon',
+    description: 'Devices with an associated asset use the asset icon.',
+  },
+  {
+    id: 'device',
+    label: 'Device icon',
+    description: 'Every device uses its device icon.',
+  },
+];
+
 export const DEFAULT_SIDE_NAV: readonly NavItemId[] = [
   'map',
   'devices',
@@ -168,10 +232,6 @@ const CONNECT_OPTIONAL_RAIL_IDS = [
 const SITE_MANAGEMENT_SIDE_NAV = [
   'projects',
   'explorer',
-  'views',
-  'activity',
-  'bcf-topics',
-  'field-data',
   'team',
   'devices',
   'settings-project-details',
@@ -208,7 +268,13 @@ export function createDefaultExperimentConfig(): ExperimentConfig {
         sideNav: [...DEFAULT_SIDE_NAV],
       },
       worksmanager: { sideNav: catalogSideNav('worksmanager') },
-      connect: { edition: 'connect', sideNav: connectSideNavRecord() },
+      connect: {
+        edition: 'connect',
+        projectDevices: 'device',
+        projectDeviceIcon: 'asset',
+        explorerObjects: 'dropdown',
+        sideNav: connectSideNavRecord(),
+      },
       'admin-portal': { sideNav: catalogSideNav('admin-portal') },
     },
   };
@@ -229,6 +295,11 @@ export function showsAssetView(inventoryView: InventoryViewId): boolean {
   return inventoryView === 'device-and-asset';
 }
 
+/** Devices or assets on a Connect project devices page. Device view is the default. */
+export function showsProjectAssets(view: ProjectDevicesViewId): boolean {
+  return view === 'asset';
+}
+
 /** Account administration: groups, device registration, and project assignment. */
 export function canAdministerDevices(persona: PersonaId): boolean {
   return persona === 'licensed-admin';
@@ -244,6 +315,26 @@ function isManageProjectsVariantId(value: unknown): value is ManageProjectsVaria
 
 function isInventoryViewId(value: unknown): value is InventoryViewId {
   return INVENTORY_VIEWS.some((view) => view.id === value);
+}
+
+function isProjectDevicesViewId(value: unknown): value is ProjectDevicesViewId {
+  return PROJECT_DEVICES_VIEWS.some((view) => view.id === value);
+}
+
+function isProjectDeviceIconId(value: unknown): value is ProjectDeviceIconId {
+  return PROJECT_DEVICE_ICONS.some((icon) => icon.id === value);
+}
+
+function isExplorerObjectsId(value: unknown): value is ExplorerObjectsId {
+  return EXPLORER_OBJECTS.some((option) => option.id === value);
+}
+
+function explorerObjectsFrom(value: unknown): ExplorerObjectsId {
+  return isExplorerObjectsId(value) ? value : 'dropdown';
+}
+
+function projectDeviceIconFrom(value: unknown): ProjectDeviceIconId {
+  return isProjectDeviceIconId(value) ? value : 'asset';
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -325,6 +416,9 @@ function connectFrom(source: Record<string, unknown> | undefined): ConnectProtot
   if (isRecord(stored)) {
     return {
       edition,
+      projectDevices: isProjectDevicesViewId(source?.projectDevices) ? source.projectDevices : 'device',
+      projectDeviceIcon: projectDeviceIconFrom(source?.projectDeviceIcon),
+      explorerObjects: explorerObjectsFrom(source?.explorerObjects),
       sideNav: {
         connect: connectSideNavFrom(stored.connect, 'connect'),
         'site-management': connectSideNavFrom(stored['site-management'], 'site-management'),
@@ -334,6 +428,9 @@ function connectFrom(source: Record<string, unknown> | undefined): ConnectProtot
 
   return {
     edition,
+    projectDevices: isProjectDevicesViewId(source?.projectDevices) ? source.projectDevices : 'device',
+    projectDeviceIcon: projectDeviceIconFrom(source?.projectDeviceIcon),
+    explorerObjects: explorerObjectsFrom(source?.explorerObjects),
     sideNav: {
       connect: connectSideNavFrom(stored, 'connect'),
       'site-management': connectDefaultSideNav('site-management'),

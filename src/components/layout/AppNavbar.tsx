@@ -84,22 +84,24 @@ export function AppNavbar({
           <div slot="body" className="app-product-grid">
             {PRODUCTS.map((product) => {
               const current = product.label === productLabel;
+              const opensProduct =
+                product.id !== 'worksmanager' && product.id !== 'admin-portal';
               return (
                 <ModusWcButton
                   key={product.id}
                   aria-current={current ? 'page' : undefined}
                   aria-label={product.label}
                   color="tertiary"
-                  disabled={product.id === 'worksmanager' || product.id === 'admin-portal'}
                   size="sm"
                   variant="borderless"
-                  onButtonClick={() => {
-                    if (product.id === 'worksmanager' || product.id === 'admin-portal') {
-                      return;
-                    }
-                    navigate(product.homePath);
-                    setAppsMenuOpen(false);
-                  }}
+                  onButtonClick={
+                    opensProduct
+                      ? () => {
+                          navigate(product.homePath);
+                          setAppsMenuOpen(false);
+                        }
+                      : undefined
+                  }
                 >
                   <span className="app-product-tile">
                     <ModusWcLogo

@@ -51,6 +51,8 @@ export const SCENE_SITES = {
   dozer: { label: 'Sanders Dam west', latitude: 39.8966, longitude: -105.1242 },
   receiver: { label: 'Riverway yard', latitude: 39.8974, longitude: -105.1154 },
   tablet: { label: 'Riverway south', latitude: 39.8964, longitude: -105.1142 },
+  compactor: { label: 'Kettlewell north', latitude: 39.8994, longitude: -105.1216 },
+  kettlewellExcavator: { label: 'Kettlewell east', latitude: 39.8948, longitude: -105.1196 },
 } as const;
 
 const BOUNDARY_PROJECT_IDS = ['g432DvVWd38', 'wX5yZ6aB7cD'] as const;
